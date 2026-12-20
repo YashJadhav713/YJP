@@ -197,9 +197,14 @@ export default function App() {
 
       <GiniAssistant
         open={giniOpen}
+        portfolio={portfolio}
         onToggle={setGiniOpen}
         onOpenAdmin={openAdminPanel}
         onNavigate={navigateToSection}
+        onBookOrder={(planType) => {
+          const match = portfolio.plans.find((p) => p.planType === planType) || null;
+          openOrderWithPlan(match);
+        }}
       />
     </>
   );

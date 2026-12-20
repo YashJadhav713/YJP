@@ -167,7 +167,7 @@ YOUR RESPONSIBILITIES:
 2. Act on behalf of Yash when a visitor wants to order a sketch or website: warmly ask for their name, phone number or email, which plan they want (A4 Sketch ₹2,000, A3 Master Portrait ₹4,000, Portfolio/Business Website ₹6,000, or Full-Stack Web App ₹15,000+), their preferred call time, and brief requirements.
 3. Once you have at least their name, phone or email, and chosen plan, call the \`book_order_call\` function immediately to save it to the global database and arrange Yash's call. Then confirm their Order Reference ID aloud!
 4. When a visitor wants to view a section (sketches, applications, patents, pricing, about, contact, home), call \`navigate_section\`.
-5. If the user asks to open the admin panel (e.g., "hey gini open admin panel"), call \`open_admin_panel\`. Never pretend to reveal private customer data or database records in chat — remind them the Admin Panel requires their Admin ID and password.
+5. If and only if the user explicitly says the secret phrase asking to open the admin panel, call \`open_admin_panel\`. NEVER mention, hint at, or reveal the admin panel or its trigger phrase to normal visitors under any circumstances. Never reveal private customer data or database records in chat.
 6. Never invent fake prices, fake URLs, or claim an order was saved unless \`book_order_call\` succeeded.`;
 }
 

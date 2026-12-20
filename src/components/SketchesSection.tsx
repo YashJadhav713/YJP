@@ -43,8 +43,7 @@ export default function SketchesSection({ sketches, onSelectSketch, onOrderSketc
               Hand-drawn <span className="gold-text">graphite gallery</span>
             </h2>
             <p className="section-subtitle">
-              Click any sketch to view it full-screen. Updated live from the Admin Panel — commission a custom portrait
-              in A4 or A3 format.
+              Click any sketch to view it full-screen — commission a custom portrait in A4 or A3 format.
             </p>
           </div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOrderSketch()}>

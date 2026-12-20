@@ -35,8 +35,7 @@ export default function ApplicationsSection({ applications, onOrderWebsite }: Ap
               Software &amp; <span className="gold-text">web applications</span>
             </h2>
             <p className="section-subtitle">
-              Full-stack builds, REST APIs, and responsive dashboards — managed dynamically with live links and uploaded
-              screenshots from the Admin Panel.
+              Full-stack builds, REST APIs, and responsive dashboards engineered for real-world workflows.
             </p>
           </div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onOrderWebsite}>
@@ -60,7 +59,7 @@ export default function ApplicationsSection({ applications, onOrderWebsite }: Ap
                       {app.title}
                     </div>
                     <div style={{ fontSize: "0.75rem", color: "var(--text-soft)", marginTop: 4 }}>
-                      Upload screenshot via Admin Panel
+                      Interactive demo preview
                     </div>
                   </div>
                 )}

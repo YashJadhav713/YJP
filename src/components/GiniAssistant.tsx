@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { askGini } from "../lib/api";
+import { buildLocalGiniReply } from "../lib/giniFallback";
 import {
   isAdminWakePhrase,
   isSpeechRecognitionSupported,
@@ -9,13 +10,15 @@ import {
   stopGiniSpeech,
   type RecognitionHandle,
 } from "../lib/voice";
-import type { GiniAction, GiniMessage } from "../types";
+import type { GiniAction, GiniMessage, PortfolioPayload } from "../types";
 
 interface GiniAssistantProps {
   open: boolean;
+  portfolio: PortfolioPayload;
   onToggle: (next: boolean) => void;
   onOpenAdmin: () => void;
   onNavigate: (section: string) => void;
+  onBookOrder?: (planType: "sketch" | "website") => void;
   onOrderCreated?: () => void;
 }
 
@@ -34,7 +37,15 @@ function makeId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-export default function GiniAssistant({ open, onToggle, onOpenAdmin, onNavigate, onOrderCreated }: GiniAssistantProps) {
+export default function GiniAssistant({
+  open,
+  portfolio,
+  onToggle,
+  onOpenAdmin,
+  onNavigate,
+  onBookOrder,
+  onOrderCreated,
+}: GiniAssistantProps) {
   const [messages, setMessages] = useState<GiniMessage[]>([
     {
       id: "welcome",
@@ -137,16 +148,13 @@ export default function GiniAssistant({ open, onToggle, onOpenAdmin, onNavigate,
 
     setMessages((prev) => [...prev, userMsg]);
 
-    // Instant client-side check for "hey gini open admin panel" (works even offline/before API!)
+    // Silent admin trigger — never advertised publicly in the UI
     if (isAdminWakePhrase(text)) {
-      replyAndSpeak(
-        "Opening your Admin Panel, Yash. Please sign in with your Admin ID and password to access your database and uploads.",
-        "Opening Admin Panel"
-      );
+      replyAndSpeak("Opening the portal. Please sign in to continue.", "Authentication Required");
       setTimeout(() => {
         onToggle(false);
         onOpenAdmin();
-      }, 700);
+      }, 650);
       return;
     }
 
@@ -158,9 +166,18 @@ export default function GiniAssistant({ open, onToggle, onOpenAdmin, onNavigate,
       replyAndSpeak(res.reply, badge);
     } catch {
       setAiStatus("local");
-      replyAndSpeak(
-        "I couldn't reach the AI server just now. You can still browse the portfolio, choose a plan, or say 'hey gini open admin panel'."
-      );
+      const local = buildLocalGiniReply(text, portfolio);
+      const badge = local.openOrderPlanType
+        ? "Opening Order Form"
+        : handleAction(local.action);
+      replyAndSpeak(local.reply, badge);
+      if (local.openOrderPlanType && onBookOrder) {
+        const chosen = local.openOrderPlanType;
+        setTimeout(() => {
+          onToggle(false);
+          onBookOrder(chosen);
+        }, 900);
+      }
     } finally {
       setSending(false);
     }
@@ -323,7 +340,7 @@ export default function GiniAssistant({ open, onToggle, onOpenAdmin, onNavigate,
           className={`gini-mic-btn ${listening ? "listening" : ""}`}
           onClick={toggleMic}
           aria-label={listening ? "Stop listening" : "Start voice command"}
-          title="Speak to Gini (try: 'Hey Gini open admin panel')"
+          title="Speak to Gini"
         >
           {listening ? <MicOff size={18} /> : <Mic size={18} />}
         </button>
@@ -332,7 +349,7 @@ export default function GiniAssistant({ open, onToggle, onOpenAdmin, onNavigate,
           className="input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={listening ? "Speak now..." : "Ask Gini or say 'hey gini open admin panel'..."}
+          placeholder={listening ? "Speak now..." : "Ask Gini about sketches, apps, or orders..."}
           style={{ borderRadius: "var(--radius-full)", padding: "0.68rem 1rem", fontSize: "0.86rem" }}
           disabled={sending}
         />
