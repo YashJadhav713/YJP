@@ -1,5 +1,5 @@
 import type { Config } from "@netlify/functions";
-import { getDb, type MessageRow } from "./_shared/db.mts";
+import { createMessage } from "./_shared/store.mts";
 import { cleanOptionalText, cleanText, errorJson, isValidEmail, json, parseJsonBody } from "./_shared/http.mts";
 
 export default async (req: Request) => {
@@ -24,13 +24,8 @@ export default async (req: Request) => {
   if (message.length < 5) return errorJson("Please enter a short message.", 400);
 
   try {
-    const db = getDb();
-    const [saved] = await db.sql<MessageRow>`
-      INSERT INTO messages (name, email, phone, subject, message)
-      VALUES (${name}, ${email}, ${phone}, ${subject}, ${message})
-      RETURNING id, name, subject, created_at
-    `;
-    return json({ ok: true, message: saved }, 201);
+    const saved = await createMessage({ name, email, phone, subject, message });
+    return json({ ok: true, message: { id: saved.id, name: saved.name, subject: saved.subject, created_at: saved.created_at } }, 201);
   } catch (err) {
     console.error("POST /api/messages failed:", err);
     return errorJson("Could not send message right now.", 500);

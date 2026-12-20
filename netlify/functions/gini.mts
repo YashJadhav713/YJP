@@ -1,6 +1,6 @@
 import type { Config } from "@netlify/functions";
 import { GoogleGenAI, Type, type FunctionDeclaration } from "@google/genai";
-import { getDb, type OrderRow } from "./_shared/db.mts";
+import { createOrder } from "./_shared/store.mts";
 import {
   cleanOptionalText,
   cleanText,
@@ -372,36 +372,19 @@ export default async (req: Request) => {
           } else {
             const orderRef = generateOrderRef();
             try {
-              const db = getDb();
-              const [saved] = await db.sql<OrderRow>`
-                INSERT INTO orders (
-                  order_ref,
-                  customer_name,
-                  customer_email,
-                  customer_phone,
-                  plan_type,
-                  plan_tier,
-                  price_label,
-                  preferred_call_slot,
-                  project_details,
-                  source,
-                  status
-                )
-                VALUES (
-                  ${orderRef},
-                  ${customerName},
-                  ${customerEmail},
-                  ${customerPhone},
-                  ${planType},
-                  ${planTier},
-                  ${priceLabel},
-                  ${preferredCallSlot},
-                  ${projectDetails},
-                  'gini_assistant',
-                  'call_scheduled'
-                )
-                RETURNING id, order_ref, plan_tier, preferred_call_slot
-              `;
+              const saved = await createOrder({
+                order_ref: orderRef,
+                customer_name: customerName,
+                customer_email: customerEmail,
+                customer_phone: customerPhone,
+                plan_type: planType,
+                plan_tier: planTier,
+                price_label: priceLabel,
+                preferred_call_slot: preferredCallSlot,
+                project_details: projectDetails,
+                source: "gini_assistant",
+                status: "call_scheduled",
+              });
               action = {
                 type: "order_created",
                 orderRef: saved.order_ref,

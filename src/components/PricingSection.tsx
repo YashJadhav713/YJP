@@ -30,7 +30,7 @@ export default function PricingSection({ plans, onChoosePlan, onOpenGini }: Pric
               Choose your <span className="gold-text">sketch or website</span> plan
             </h2>
             <p className="section-subtitle">
-              Every selected plan and your contact details are saved straight into our secure global SQL database so
+              Every selected plan and your contact details are saved straight into our secure global database so
               Yash can review your brief and call you right away.
             </p>
           </div>

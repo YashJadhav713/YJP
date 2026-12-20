@@ -8,7 +8,7 @@ export default function Footer() {
             Developer &amp; Realistic Sketch Artist
           </div>
           <div>
-            © {new Date().getFullYear()} Portfolio203.netlify.app · Powered by Netlify Database &amp; Gini AI
+            © {new Date().getFullYear()} Portfolio203.netlify.app · Built with React, Netlify &amp; Gini AI
           </div>
         </div>
       </div>

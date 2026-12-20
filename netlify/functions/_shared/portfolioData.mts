@@ -1,4 +1,4 @@
-import { getDb, type ApplicationRow, type SketchRow } from "./db.mts";
+import { listApplications, listSketches } from "./store.mts";
 
 export const YASH_PROFILE = {
   fullName: "Er. Yash Anil Jadhav",
@@ -146,18 +146,9 @@ export const YASH_PROFILE = {
 };
 
 export async function getLiveCatalog() {
-  const db = getDb();
   const [sketches, applications] = await Promise.all([
-    db.sql<SketchRow>`
-      SELECT id, slug, title, category, description, medium, price_label, image_url, featured, sort_order, created_at, updated_at
-      FROM sketches
-      ORDER BY sort_order ASC, created_at DESC
-    `,
-    db.sql<ApplicationRow>`
-      SELECT id, slug, title, description, app_url, repo_url, image_url, tech_stack, status, featured, sort_order, created_at, updated_at
-      FROM applications
-      ORDER BY sort_order ASC, created_at DESC
-    `,
+    listSketches(),
+    listApplications(),
   ]);
   return { sketches, applications };
 }

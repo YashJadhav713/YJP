@@ -1,6 +1,6 @@
 import type { Config } from "@netlify/functions";
 import { requireAdmin } from "./_shared/auth.mts";
-import { getDb } from "./_shared/db.mts";
+import { getStorageMode, listApplications, listMessages, listOrders, listSketches } from "./_shared/store.mts";
 import { errorJson, json } from "./_shared/http.mts";
 
 export default async (req: Request) => {
@@ -10,39 +10,29 @@ export default async (req: Request) => {
   if (auth.response) return auth.response;
 
   try {
-    const db = getDb();
-    const [orderStats] = await db.sql<{
-      total: number;
-      new_count: number;
-      call_scheduled_count: number;
-      sketch_count: number;
-      website_count: number;
-    }>`
-      SELECT
-        COUNT(*)::int AS total,
-        COUNT(*) FILTER (WHERE status = 'new')::int AS new_count,
-        COUNT(*) FILTER (WHERE status = 'call_scheduled')::int AS call_scheduled_count,
-        COUNT(*) FILTER (WHERE plan_type = 'sketch')::int AS sketch_count,
-        COUNT(*) FILTER (WHERE plan_type = 'website')::int AS website_count
-      FROM orders
-    `;
-
-    const [msgStats] = await db.sql<{ total: number; unread_count: number }>`
-      SELECT
-        COUNT(*)::int AS total,
-        COUNT(*) FILTER (WHERE status = 'unread')::int AS unread_count
-      FROM messages
-    `;
-
-    const [sketchStats] = await db.sql<{ total: number }>`SELECT COUNT(*)::int AS total FROM sketches`;
-    const [appStats] = await db.sql<{ total: number }>`SELECT COUNT(*)::int AS total FROM applications`;
+    const [orders, messages, sketches, applications] = await Promise.all([
+      listOrders(),
+      listMessages(),
+      listSketches(),
+      listApplications(),
+    ]);
 
     return json({
-      admin: { email: auth.user.email, name: auth.user.name, roles: auth.user.roles ?? [] },
-      orders: orderStats,
-      messages: msgStats,
-      sketches: sketchStats,
-      applications: appStats,
+      admin: { email: auth.user.username, name: auth.user.username, roles: auth.user.roles },
+      storageMode: getStorageMode(),
+      orders: {
+        total: orders.length,
+        new_count: orders.filter((o) => o.status === "new").length,
+        call_scheduled_count: orders.filter((o) => o.status === "call_scheduled").length,
+        sketch_count: orders.filter((o) => o.plan_type === "sketch").length,
+        website_count: orders.filter((o) => o.plan_type === "website").length,
+      },
+      messages: {
+        total: messages.length,
+        unread_count: messages.filter((m) => m.status === "unread").length,
+      },
+      sketches: { total: sketches.length },
+      applications: { total: applications.length },
     });
   } catch (err) {
     console.error("GET /api/admin/stats failed:", err);

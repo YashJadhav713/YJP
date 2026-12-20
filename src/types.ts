@@ -128,6 +128,7 @@ export interface PortfolioPayload {
 
 export interface AdminStats {
   admin: { email?: string; name?: string; roles: string[] };
+  storageMode?: "postgres" | "blobs";
   orders: {
     total: number;
     new_count: number;

@@ -608,7 +608,7 @@ export default function AdminPanel({
               </h1>
             </div>
             <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: 2 }}>
-              Signed in as {user.username} · Global SQL Database Connected
+              Signed in as {user.username} · {stats?.storageMode === "postgres" ? "Global PostgreSQL Connected" : "Global Cloud Storage (Netlify Blobs) Connected"}
             </div>
           </div>
 
