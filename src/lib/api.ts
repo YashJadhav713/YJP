@@ -71,7 +71,34 @@ export async function askGini(
   return parseResponse(res);
 }
 
-// --- Admin APIs (Protected server-side by Netlify Identity cookie/JWT) ---
+// --- Admin APIs (Protected server-side by HttpOnly signed session cookie) ---
+
+export async function adminCheckSession(): Promise<{ authenticated: boolean; user: { username: string; role: string } | null }> {
+  const res = await fetch("/api/admin/me", { credentials: "same-origin" });
+  if (res.status === 401) return { authenticated: false, user: null };
+  return parseResponse(res);
+}
+
+export async function adminLogin(
+  username: string,
+  password: string
+): Promise<{ ok: boolean; user: { username: string; role: string } }> {
+  const res = await fetch("/api/admin/login", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  return parseResponse(res);
+}
+
+export async function adminLogout(): Promise<{ ok: boolean }> {
+  const res = await fetch("/api/admin/logout", {
+    method: "POST",
+    credentials: "same-origin",
+  });
+  return parseResponse(res);
+}
 
 export async function adminFetchStats(): Promise<AdminStats> {
   const res = await fetch("/api/admin/stats", { credentials: "same-origin" });

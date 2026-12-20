@@ -6,7 +6,7 @@ import { errorJson, json } from "./_shared/http.mts";
 export default async (req: Request) => {
   if (req.method !== "GET") return errorJson("Method not allowed", 405);
 
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(req);
   if (auth.response) return auth.response;
 
   try {

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { handleAuthCallback, type CallbackResult } from "@netlify/identity";
 import { SEED_PORTFOLIO } from "./data/seed";
 import { fetchPortfolio } from "./lib/api";
 import type { PatentItem, PlanItem, PortfolioPayload, SketchItem } from "./types";
@@ -22,7 +21,6 @@ export default function App() {
   const [adminOpen, setAdminOpen] = useState(() =>
     typeof window !== "undefined" ? window.location.pathname.startsWith("/admin") : false
   );
-  const [authCallbackResult, setAuthCallbackResult] = useState<CallbackResult | null>(null);
   const [giniOpen, setGiniOpen] = useState(false);
 
   const [orderOpen, setOrderOpen] = useState(false);
@@ -39,23 +37,6 @@ export default function App() {
     } catch {
       // Keep bundled seed data seamlessly on static/local preview without DB
     }
-  }, []);
-
-  // Process Netlify Identity URL hash tokens on page load (required for invites, OAuth, recovery, confirmations)
-  useEffect(() => {
-    let active = true;
-    handleAuthCallback()
-      .then((res) => {
-        if (!active || !res) return;
-        setAuthCallbackResult(res);
-        setAdminOpen(true);
-      })
-      .catch(() => {
-        // Ignore when Identity isn't configured (e.g. localhost)
-      });
-    return () => {
-      active = false;
-    };
   }, []);
 
   useEffect(() => {
@@ -152,8 +133,6 @@ export default function App() {
   if (adminOpen) {
     return (
       <AdminPanel
-        authCallbackResult={authCallbackResult}
-        onClearCallback={() => setAuthCallbackResult(null)}
         onClose={closeAdminPanel}
         onPortfolioChanged={() => void loadPortfolio()}
       />

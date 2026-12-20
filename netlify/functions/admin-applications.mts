@@ -41,7 +41,7 @@ function validateOptionalExternalUrl(raw: string | null): boolean {
 }
 
 export default async (req: Request, context: Context) => {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(req);
   if (auth.response) return auth.response;
 
   const db = getDb();

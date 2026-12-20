@@ -12,7 +12,7 @@ import {
 } from "./_shared/http.mts";
 
 export default async (req: Request, context: Context) => {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(req);
   if (auth.response) return auth.response;
 
   const db = getDb();

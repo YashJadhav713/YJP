@@ -140,7 +140,7 @@ export default function GiniAssistant({ open, onToggle, onOpenAdmin, onNavigate,
     // Instant client-side check for "hey gini open admin panel" (works even offline/before API!)
     if (isAdminWakePhrase(text)) {
       replyAndSpeak(
-        "Opening your Admin Panel, Yash. Please sign in with Netlify Identity to access your database and uploads.",
+        "Opening your Admin Panel, Yash. Please sign in with your Admin ID and password to access your database and uploads.",
         "Opening Admin Panel"
       );
       setTimeout(() => {

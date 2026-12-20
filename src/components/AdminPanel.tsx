@@ -1,19 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
 import {
-  acceptInvite,
-  getSettings,
-  getUser,
-  login,
-  logout,
-  oauthLogin,
-  requestPasswordRecovery,
-  updateUser,
-  type AuthProvider,
-  type CallbackResult,
-  type Settings,
-  type User,
-} from "@netlify/identity";
-import {
   ArrowLeft,
   CheckCircle2,
   Download,
@@ -36,6 +22,7 @@ import {
   Upload,
 } from "lucide-react";
 import {
+  adminCheckSession,
   adminDeleteApplication,
   adminDeleteMessage,
   adminDeleteOrder,
@@ -46,6 +33,8 @@ import {
   adminFetchOrders,
   adminFetchSketches,
   adminFetchStats,
+  adminLogin,
+  adminLogout,
   adminSaveApplication,
   adminSaveSketch,
   adminUpdateMessage,
@@ -65,9 +54,12 @@ import type {
 
 type AdminTab = "overview" | "orders" | "messages" | "sketches" | "applications";
 
+interface AdminUser {
+  username: string;
+  role: string;
+}
+
 interface AdminPanelProps {
-  authCallbackResult: CallbackResult | null;
-  onClearCallback: () => void;
   onClose: () => void;
   onPortfolioChanged: () => void;
 }
@@ -118,31 +110,18 @@ function downloadOrdersCsv(orders: OrderRecord[]) {
   URL.revokeObjectURL(url);
 }
 
-const OAUTH_LABELS: Record<string, string> = {
-  google: "Google",
-  github: "GitHub",
-  gitlab: "GitLab",
-  bitbucket: "Bitbucket",
-  facebook: "Facebook",
-};
-
 export default function AdminPanel({
-  authCallbackResult,
-  onClearCallback,
   onClose,
   onPortfolioChanged,
 }: AdminPanelProps) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AdminUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [settings, setSettings] = useState<Settings | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [authNotice, setAuthNotice] = useState<string | null>(null);
 
-  // Login / Invite / Recovery form states
-  const [email, setEmail] = useState("");
+  // Login ID + Password states (verified server-side against encrypted Netlify env vars)
+  const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
-  const [recoveryMode, setRecoveryMode] = useState(false);
 
   // Dashboard states
   const [tab, setTab] = useState<AdminTab>("overview");
@@ -192,8 +171,6 @@ export default function AdminPanel({
   const [skDragOver, setSkDragOver] = useState(false);
   const appFileRef = useRef<HTMLInputElement | null>(null);
 
-  const isLocalhost = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3500);
@@ -201,19 +178,17 @@ export default function AdminPanel({
 
   useEffect(() => {
     let active = true;
-    (async () => {
-      try {
-        const [u, s] = await Promise.all([
-          getUser(),
-          getSettings().catch(() => null),
-        ]);
+    adminCheckSession()
+      .then((res) => {
         if (!active) return;
-        setUser(u);
-        setSettings(s);
-      } finally {
+        setUser(res.authenticated ? res.user : null);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
         if (active) setAuthLoading(false);
-      }
-    })();
+      });
     return () => {
       active = false;
     };
@@ -243,70 +218,28 @@ export default function AdminPanel({
   }, []);
 
   useEffect(() => {
-    if (user && authCallbackResult?.type !== "recovery") {
+    if (user) {
       void loadAll();
     }
-  }, [user, authCallbackResult, loadAll]);
+  }, [user, loadAll]);
 
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
     setAuthBusy(true);
     setAuthError(null);
-    setAuthNotice(null);
     try {
-      if (recoveryMode) {
-        await requestPasswordRecovery(email);
-        setAuthNotice("Recovery email sent! Check your inbox for the reset link.");
-        setRecoveryMode(false);
-      } else {
-        const loggedIn = await login(email, password);
-        setUser(loggedIn);
-        setPassword("");
-      }
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Sign-in failed.");
-    } finally {
-      setAuthBusy(false);
-    }
-  }
-
-  async function handleAcceptInvite(e: FormEvent) {
-    e.preventDefault();
-    if (!authCallbackResult?.token) return;
-    setAuthBusy(true);
-    setAuthError(null);
-    try {
-      const created = await acceptInvite(authCallbackResult.token, password);
-      setUser(created);
+      const res = await adminLogin(loginId.trim(), password);
+      setUser(res.user);
       setPassword("");
-      onClearCallback();
-      showToast("Admin account activated! Welcome, Yash.");
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Could not accept invite.");
-    } finally {
-      setAuthBusy(false);
-    }
-  }
-
-  async function handleFinishRecovery(e: FormEvent) {
-    e.preventDefault();
-    setAuthBusy(true);
-    setAuthError(null);
-    try {
-      const updated = await updateUser({ password });
-      setUser(updated);
-      setPassword("");
-      onClearCallback();
-      showToast("Password updated!");
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Could not reset password.");
+      setAuthError(err instanceof Error ? err.message : "Invalid Login ID or Password.");
     } finally {
       setAuthBusy(false);
     }
   }
 
   async function handleSignOut() {
-    await logout().catch(() => {});
+    await adminLogout().catch(() => {});
     setUser(null);
     setStats(null);
     setOrders([]);
@@ -576,12 +509,6 @@ export default function AdminPanel({
     e.target.value = "";
   };
 
-  const enabledOAuthProviders: AuthProvider[] = settings
-    ? (Object.entries(settings.providers)
-        .filter(([k, enabled]) => k !== "email" && enabled)
-        .map(([k]) => k) as AuthProvider[])
-    : [];
-
   const filteredOrders = orders.filter((o) => {
     if (orderPlanFilter !== "all" && o.plan_type !== orderPlanFilter) return false;
     if (orderStatusFilter !== "all" && o.status !== orderStatusFilter) return false;
@@ -604,78 +531,7 @@ export default function AdminPanel({
     );
   }
 
-  // Invite token password setup
-  if (authCallbackResult?.type === "invite" && authCallbackResult.token) {
-    return (
-      <div className="admin-shell" style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
-        <div className="card" style={{ width: "min(100%, 440px)", padding: "2rem" }}>
-          <div className="eyebrow">
-            <ShieldCheck size={13} />
-            <span>Admin Invite Setup</span>
-          </div>
-          <h1 style={{ fontFamily: "var(--font-display)", margin: "0 0 0.5rem" }}>Create your password</h1>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", margin: "0 0 1.35rem" }}>
-            Finish activating your invite-only Netlify Identity admin account for Yash&apos;s Portfolio.
-          </p>
-          <form onSubmit={handleAcceptInvite} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            <div className="field">
-              <label htmlFor="inv-pass">New Admin Password</label>
-              <input
-                id="inv-pass"
-                type="password"
-                minLength={8}
-                required
-                className="input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
-              />
-            </div>
-            {authError && <div className="alert alert-error">{authError}</div>}
-            <button type="submit" className="btn btn-gold" disabled={authBusy}>
-              {authBusy ? "Activating..." : "Activate Admin Account"}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
-  // Password recovery callback
-  if (authCallbackResult?.type === "recovery") {
-    return (
-      <div className="admin-shell" style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
-        <div className="card" style={{ width: "min(100%, 440px)", padding: "2rem" }}>
-          <div className="eyebrow">
-            <ShieldCheck size={13} />
-            <span>Password Reset</span>
-          </div>
-          <h1 style={{ fontFamily: "var(--font-display)", margin: "0 0 0.5rem" }}>Set a new password</h1>
-          <form onSubmit={handleFinishRecovery} style={{ display: "flex", flexDirection: "column", gap: "1rem", marginTop: "1rem" }}>
-            <div className="field">
-              <label htmlFor="rec-pass">New Password</label>
-              <input
-                id="rec-pass"
-                type="password"
-                minLength={8}
-                required
-                className="input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter new strong password"
-              />
-            </div>
-            {authError && <div className="alert alert-error">{authError}</div>}
-            <button type="submit" className="btn btn-gold" disabled={authBusy}>
-              {authBusy ? "Updating..." : "Update Password"}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
-  // Auth gate (Login screen)
+  // Auth gate (Login ID + Password screen)
   if (!user) {
     return (
       <div className="admin-shell" style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
@@ -692,86 +548,48 @@ export default function AdminPanel({
           </div>
 
           <h1 style={{ fontFamily: "var(--font-display)", margin: "0 0 0.45rem", fontSize: "1.65rem" }}>
-            {recoveryMode ? "Reset Admin Password" : "Admin Sign In"}
+            Admin Sign In
           </h1>
           <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", margin: "0 0 1.4rem" }}>
-            Access customer orders, call bookings, contact messages, sketches, and application uploads via invite-only
-            Netlify Identity.
+            Enter your Admin Login ID and Password to manage customer orders, call bookings, messages, sketches, and
+            applications.
           </p>
-
-          {isLocalhost && (
-            <div className="alert alert-info" style={{ marginBottom: "1rem", fontSize: "0.82rem" }}>
-              Netlify Identity runs only on deployed Netlify URLs (<code>portfolio203.netlify.app</code> or Deploy
-              Previews), not on local dev.
-            </div>
-          )}
 
           <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "0.95rem" }}>
             <div className="field">
-              <label htmlFor="adm-email">Admin Email</label>
+              <label htmlFor="adm-id">Login ID</label>
               <input
-                id="adm-email"
-                type="email"
+                id="adm-id"
+                type="text"
+                autoComplete="username"
                 required
                 className="input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="yashj7351@gmail.com"
+                value={loginId}
+                onChange={(e) => setLoginId(e.target.value)}
+                placeholder="Enter Admin Login ID"
               />
             </div>
 
-            {!recoveryMode && (
-              <div className="field">
-                <label htmlFor="adm-pass">Password</label>
-                <input
-                  id="adm-pass"
-                  type="password"
-                  required
-                  className="input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                />
-              </div>
-            )}
+            <div className="field">
+              <label htmlFor="adm-pass">Password</label>
+              <input
+                id="adm-pass"
+                type="password"
+                autoComplete="current-password"
+                required
+                className="input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+              />
+            </div>
 
             {authError && <div className="alert alert-error">{authError}</div>}
-            {authNotice && <div className="alert alert-success">{authNotice}</div>}
 
             <button type="submit" className="btn btn-gold" disabled={authBusy}>
-              {authBusy ? "Please wait..." : recoveryMode ? "Send Recovery Link" : "Sign In Securely"}
+              {authBusy ? "Verifying..." : "Sign In Securely"}
             </button>
           </form>
-
-          {enabledOAuthProviders.length > 0 && !recoveryMode && (
-            <div style={{ marginTop: "1.1rem", display: "flex", flexDirection: "column", gap: "0.55rem" }}>
-              <div style={{ textAlign: "center", fontSize: "0.76rem", color: "var(--text-soft)" }}>or continue with</div>
-              {enabledOAuthProviders.map((provider) => (
-                <button
-                  key={provider}
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => oauthLogin(provider)}
-                >
-                  Continue with {OAUTH_LABELS[provider] || provider}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div style={{ marginTop: "1.15rem", textAlign: "center" }}>
-            <button
-              type="button"
-              onClick={() => {
-                setRecoveryMode((v) => !v);
-                setAuthError(null);
-                setAuthNotice(null);
-              }}
-              style={{ background: "none", border: "none", color: "var(--gold)", fontSize: "0.84rem" }}
-            >
-              {recoveryMode ? "Back to sign in" : "Forgot password?"}
-            </button>
-          </div>
         </div>
       </div>
     );
@@ -790,7 +608,7 @@ export default function AdminPanel({
               </h1>
             </div>
             <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: 2 }}>
-              Signed in as {user.email || user.id} · Global SQL Database Connected
+              Signed in as {user.username} · Global SQL Database Connected
             </div>
           </div>
 

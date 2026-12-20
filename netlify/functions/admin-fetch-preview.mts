@@ -70,7 +70,7 @@ async function fetchHtmlSafely(startUrl: URL): Promise<{ html: string; finalUrl:
 export default async (req: Request) => {
   if (req.method !== "POST") return errorJson("Method not allowed", 405);
 
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(req);
   if (auth.response) return auth.response;
 
   const body = await parseJsonBody(req);

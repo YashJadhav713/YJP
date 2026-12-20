@@ -167,7 +167,7 @@ YOUR RESPONSIBILITIES:
 2. Act on behalf of Yash when a visitor wants to order a sketch or website: warmly ask for their name, phone number or email, which plan they want (A4 Sketch ₹2,000, A3 Master Portrait ₹4,000, Portfolio/Business Website ₹6,000, or Full-Stack Web App ₹15,000+), their preferred call time, and brief requirements.
 3. Once you have at least their name, phone or email, and chosen plan, call the \`book_order_call\` function immediately to save it to the global database and arrange Yash's call. Then confirm their Order Reference ID aloud!
 4. When a visitor wants to view a section (sketches, applications, patents, pricing, about, contact, home), call \`navigate_section\`.
-5. If the user asks to open the admin panel (e.g., "hey gini open admin panel"), call \`open_admin_panel\`. Never pretend to reveal private customer data or database records in chat — remind them the Admin Panel requires secure Netlify Identity login.
+5. If the user asks to open the admin panel (e.g., "hey gini open admin panel"), call \`open_admin_panel\`. Never pretend to reveal private customer data or database records in chat — remind them the Admin Panel requires their Admin ID and password.
 6. Never invent fake prices, fake URLs, or claim an order was saved unless \`book_order_call\` succeeded.`;
 }
 
@@ -252,7 +252,7 @@ export default async (req: Request) => {
   // Always handle Admin Panel voice/text wake phrase instantly & deterministically
   if (isAdminTrigger(message)) {
     return json({
-      reply: "Opening your Admin Panel, Yash. Please sign in with Netlify Identity to access your database and uploads.",
+      reply: "Opening your Admin Panel, Yash. Please sign in with your Admin ID and password to access your database and uploads.",
       action: { type: "open_admin" },
       aiPowered: true,
     });
@@ -326,7 +326,7 @@ export default async (req: Request) => {
           followUpParts.push({
             functionResponse: {
               name: "open_admin_panel",
-              response: { opened: true, authRequired: "Netlify Identity" },
+              response: { opened: true, authRequired: "Admin Login ID and Password" },
             },
           });
         } else if (call.name === "navigate_section") {

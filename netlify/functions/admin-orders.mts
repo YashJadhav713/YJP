@@ -6,7 +6,7 @@ import { cleanOptionalText, cleanText, errorJson, json, parseJsonBody } from "./
 const VALID_STATUSES = new Set(["new", "call_scheduled", "in_progress", "completed", "archived"]);
 
 export default async (req: Request, context: Context) => {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(req);
   if (auth.response) return auth.response;
 
   const db = getDb();
