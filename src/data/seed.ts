@@ -12,7 +12,7 @@ export const SEED_PROFILE: ProfileData = {
   socials: {
     linkedin: "https://www.linkedin.com/in/yash-jadhav-nandgaon712003/",
     linkedinAlt: "https://www.linkedin.com/in/713-yash",
-    instagram: "https://www.instagram.com/y.a.j_2k3/",
+    instagram: "https://www.instagram.com/thesauravjadhav/",
     pinterest: "https://pin.it/33FH6IFmb",
     facebook: "https://www.facebook.com/profile.php?id=100044449358705",
     github: "https://github.com/YashJadhav713",
