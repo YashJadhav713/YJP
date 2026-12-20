@@ -13,6 +13,7 @@ import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
 import OrderModal from "./components/OrderModal";
 import Lightbox, { type LightboxPayload } from "./components/Lightbox";
+import ResumeModal from "./components/ResumeModal";
 import GiniAssistant from "./components/GiniAssistant";
 import AdminPanel from "./components/AdminPanel";
 
@@ -27,6 +28,7 @@ export default function App() {
   const [selectedPlan, setSelectedPlan] = useState<PlanItem | null>(null);
   const [orderNote, setOrderNote] = useState("");
   const [lightbox, setLightbox] = useState<LightboxPayload | null>(null);
+  const [resumeOpen, setResumeOpen] = useState(false);
 
   const loadPortfolio = useCallback(async () => {
     try {
@@ -115,19 +117,7 @@ export default function App() {
   }
 
   function openResumePreview() {
-    setLightbox({
-      imageUrl: "/images/resume.jpg",
-      title: "Yash Jadhav — Resume",
-      badge: "CV Preview",
-      subtitle: "B.E. Computer Engineering · .NET Full Stack Developer",
-      ctaLabel: "Download Resume JPG",
-      onCta: () => {
-        const a = document.createElement("a");
-        a.href = "/images/resume.jpg";
-        a.download = "Yash_Jadhav_Resume.jpg";
-        a.click();
-      },
-    });
+    setResumeOpen(true);
   }
 
   if (adminOpen) {
@@ -194,6 +184,8 @@ export default function App() {
       />
 
       <Lightbox item={lightbox} onClose={() => setLightbox(null)} />
+
+      <ResumeModal open={resumeOpen} profile={portfolio.profile} onClose={() => setResumeOpen(false)} />
 
       <GiniAssistant
         open={giniOpen}

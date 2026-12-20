@@ -28,14 +28,13 @@ export default function About({ profile, onViewResume }: AboutProps) {
               {profile.fullName}
             </h3>
             <p>
-              Based in Nandgaon, Nashik, Maharashtra, I graduated with a B.E. in Computer Engineering from SNJB&apos;s Late
-              Sau K.B. Jain College of Engineering (2024) and completed intensive Full-Stack .NET training at CIIT
-              Institute, Pune.
+              Computer Engineering graduate with strong expertise in C#, ASP.NET Core, MVC, and SQL Server. Experienced
+              in building scalable REST APIs, implementing authentication systems, and developing full-stack web
+              applications — focused on performance optimization, clean architecture, and real-world problem solving.
             </p>
             <p>
-              I focus on designing clean, intuitive user interfaces paired with reliable RESTful APIs and relational SQL
-              databases — and alongside software engineering, I create realistic hand-drawn pencil portraits,
-              devotional artwork, and anime illustrations for clients across India.
+              Alongside software engineering, I create realistic hand-drawn pencil portraits, devotional artwork, and
+              anime illustrations for clients across India.
             </p>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "0.7rem", margin: "1.35rem 0 1.65rem" }}>
@@ -81,14 +80,14 @@ export default function About({ profile, onViewResume }: AboutProps) {
             </div>
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-              <a href="/images/resume.jpg" download="Yash_Jadhav_Resume.jpg" className="btn btn-gold btn-sm">
-                <Download size={16} />
-                <span>Download Resume</span>
-              </a>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={onViewResume}>
+              <button type="button" className="btn btn-gold btn-sm" onClick={onViewResume}>
                 <Eye size={16} />
-                <span>Preview Resume</span>
+                <span>View Full Resume / Save PDF</span>
               </button>
+              <a href="/images/resume.jpg" download="Yash_Jadhav_Resume.jpg" className="btn btn-ghost btn-sm">
+                <Download size={16} />
+                <span>Download JPG</span>
+              </a>
             </div>
           </div>
 

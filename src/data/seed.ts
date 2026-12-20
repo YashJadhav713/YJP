@@ -24,10 +24,10 @@ export const SEED_PROFILE: ProfileData = {
       org: "CIIT Institute, Pune",
       period: "Jul 2025 – Dec 2025",
       highlights: [
-        "Designed responsive frontend interfaces for enquiry management workflows using HTML, CSS, and Bootstrap.",
-        "Developed and integrated RESTful APIs using ASP.NET Core and SQL Server.",
-        "Implemented role-based UI flows for Admin, HR, and Applicant dashboards.",
-        "Improved system usability and reduced manual effort by 30% through workflow optimization.",
+        "Developed responsive web interfaces and integrated REST APIs using ASP.NET Core.",
+        "Built enquiry management workflows for Applicant, Admin, and HR modules.",
+        "Implemented role-based authentication and authorization systems.",
+        "Improved application efficiency through workflow automation and database optimization.",
       ],
     },
     {
@@ -35,14 +35,14 @@ export const SEED_PROFILE: ProfileData = {
       org: "SNJB's College of Engineering, Nashik",
       period: "Jan 2023 – May 2023",
       highlights: [
-        "Designed structured workflows for real-time automation systems.",
-        "Developed logic improving system efficiency and operational flow.",
+        "Designed automation logic and control systems for robotic applications.",
+        "Collaborated on real-time object processing and workflow automation.",
       ],
     },
   ],
   education: [
     {
-      degree: "B.E. Computer Engineering",
+      degree: "Bachelor of Engineering (Computer Engineering)",
       institution: "SNJB's Late Sau K.B. Jain College of Engineering",
       year: "2024",
     },
@@ -51,8 +51,13 @@ export const SEED_PROFILE: ProfileData = {
       institution: "MVP's Arts, Commerce & Science College, Nandgaon",
       year: "2020",
     },
+    {
+      degree: "Secondary School Certificate (SSC)",
+      institution: "V.J. High School, Nandgaon",
+      year: "2018",
+    },
   ],
-  certifications: [".NET Full Stack Developer — CIIT Institute (2026)"],
+  certifications: ["Dot NET Full Stack Developer — CIIT Institute, Pune (2026)"],
   patents: [
     {
       id: "402884-001",
@@ -213,19 +218,50 @@ export const SEED_PORTFOLIO: PortfolioPayload = {
 
 export const SKILL_GROUPS = [
   {
-    title: "Frontend & UI/UX",
-    items: ["HTML5", "CSS3", "JavaScript", "React", "Bootstrap", "Responsive Design", "UI/UX"],
+    title: "Frontend Technologies",
+    items: ["HTML5", "CSS3", "JavaScript (ES6)", "Bootstrap", "TailwindCSS", "React"],
   },
   {
-    title: "Backend & Databases",
-    items: ["ASP.NET Core", "MVC", "Web API", "Entity Framework Core", "C#", "C++", "SQL Server", "PostgreSQL"],
+    title: "Backend & Database",
+    items: ["ASP.NET Core", "ASP.NET MVC", "Web API", "Entity Framework Core", "C#", "C++", "SQL", "SQL Server"],
   },
   {
-    title: "Tools & Engineering",
-    items: ["REST APIs", "Git", "Postman", "Swagger", "OOP", "CRUD & Auth", "Database Design"],
+    title: "Tools & Core Concepts",
+    items: ["Git", "GitHub", "Postman", "Swagger", "Visual Studio", "REST APIs", "OOP", "Auth & CRUD"],
   },
   {
     title: "Art & Design",
-    items: ["Realistic Sketching", "Charcoal & Graphite", "Photoshop", "Canva", "Figma"],
+    items: ["Realistic Sketching", "Charcoal & Graphite", "Figma", "Canva", "Adobe Photoshop"],
+  },
+];
+
+export const RESUME_PROJECTS = [
+  {
+    title: "Invoice Management System (ASP.NET MVC + SQL Server)",
+    period: "Jan 2026 – Feb 2026",
+    points: [
+      "Developed a web-based Invoice Management System using ASP.NET MVC, C#, and SQL Server.",
+      "Implemented customer, product, and invoice management with full CRUD functionality.",
+      "Designed responsive user interfaces using HTML, CSS, Bootstrap, and JavaScript.",
+      "Integrated SQL Server database for efficient data storage and invoice generation.",
+    ],
+  },
+  {
+    title: "Portfolio Website",
+    period: "Dec 2025 – Jan 2026",
+    points: [
+      "Designed and developed a personal portfolio website showcasing projects and technical skills.",
+      "Built mobile-friendly responsive layouts using HTML, CSS, and Bootstrap.",
+      "Applied modern UI/UX principles for better accessibility and user engagement.",
+    ],
+  },
+  {
+    title: "Centralized Enquiry API System",
+    period: "Aug 2025 – Sep 2025",
+    points: [
+      "Developed 10+ REST API endpoints with ASP.NET Core and Entity Framework Core.",
+      "Built role-based workflows with automated status tracking and application assignment.",
+      "Reduced manual tracking effort by 30% through workflow automation.",
+    ],
   },
 ];

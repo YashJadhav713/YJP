@@ -1290,6 +1290,32 @@ button {
   animation: orbSpin 1s linear infinite;
 }
 
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .resume-print-sheet,
+  .resume-print-sheet * {
+    visibility: visible;
+  }
+  .resume-print-sheet {
+    position: fixed;
+    inset: 0;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0.4in !important;
+    background: #fff !important;
+    color: #18181b !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
 /* ---------- Lightbox ---------- */
 .lightbox-panel {
   width: min(100%, 1040px);
